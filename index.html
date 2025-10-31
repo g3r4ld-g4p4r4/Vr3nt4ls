@@ -1,0 +1,933 @@
+<?php
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Call Center Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0;
+            padding: 20px; 
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        .container { 
+            max-width: 1400px; 
+            margin: 0 auto; 
+            background: rgba(255, 255, 255, 0.99); 
+            padding: 30px; 
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(5px);
+        }
+        
+        .header { 
+            background: linear-gradient(135deg, rgba(44, 62, 80, 0.9) 0%, rgba(52, 152, 219, 1.002) 100%);
+            color: white; 
+            padding: 30px; 
+            border-radius: 12px; 
+            margin-bottom: 30px; 
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+        
+        .btn { 
+            padding: 12px 25px; 
+            margin: 8px; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            text-decoration: none; 
+            display: inline-block; 
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn-primary { background: rgba(52, 152, 219, 0.9); color: white; }
+        .btn-success { background: rgba(39, 174, 96, 0.9); color: white; }
+        .btn-danger { background: rgba(231, 76, 60, 0.9); color: white; }
+        .btn-warning { background: rgba(243, 156, 18, 0.9); color: white; }
+        .btn-info { background: rgba(23, 162, 184, 0.9); color: white; }
+        
+        .navigation {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin: 25px 0; 
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        th, td { 
+            padding: 15px 20px; 
+            text-align: left; 
+            border-bottom: 1px solid #e0e0e0; 
+        }
+        
+        th { 
+            background: rgba(52, 73, 94, 0.9);
+            color: white; 
+            font-weight: 600;
+        }
+        
+        tr:hover { 
+            background-color: rgba(248, 249, 250, 0.8); 
+        }
+        
+        .form-group { 
+            margin: 20px 0; 
+        }
+        
+        label { 
+            display: block; 
+            margin-bottom: 8px; 
+            font-weight: 600; 
+            color: #2c3e50;
+        }
+        
+        input, select, textarea { 
+            width: 100%; 
+            padding: 12px 15px; 
+            border: 2px solid #e0e0e0; 
+            border-radius: 8px; 
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+            background: rgba(255, 255, 255, 0.95);
+        }
+        
+        .card { 
+            border: none;
+            border-radius: 12px; 
+            padding: 25px; 
+            margin: 20px 0; 
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .message { 
+            padding: 15px 20px; 
+            margin: 20px 0; 
+            border-radius: 8px; 
+            font-weight: 500;
+        }
+        
+        .success { 
+            background: rgba(212, 237, 218, 0.9);
+            color: #155724; 
+            border-left: 4px solid #28a745;
+        }
+        
+        .error { 
+            background: rgba(248, 215, 218, 0.9);
+            color: #721c24; 
+            border-left: 4px solid #dc3545;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 20px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .action-buttons .btn {
+            padding: 8px 15px;
+            font-size: 0.85em;
+        }
+        
+        .section-title {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            font-weight: 300;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+        
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: rgba(102, 126, 234, 0.9);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: 300;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        
+        .active-tab {
+            background: rgba(44, 62, 80, 0.9) !important;
+            transform: scale(1.05);
+        }
+        
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        
+        .table-wrapper {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        
+        table {
+            min-width: 800px;
+            width: 100%;
+        }
+        
+        @media (max-width: 1200px) {
+            .container {
+                padding: 15px;
+            }
+            
+            table {
+                min-width: 1000px;
+            }
+            
+            .table-container {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Video -->
+    <video autoplay muted loop playsinline style="position:fixed;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:-1;">
+        <source src="C:/xampp/htdocs/Website/rolls.mp4" type="video/mp4">
+    </video>
+
+    <div class="container">
+        <div class="header">
+            <h1>Vrentals Call Center Management</h1>
+            <p>Complete Management Solution for Debtors, Contracts, Banking & More</p>
+        </div>
+
+        <!-- Display Messages -->
+        <?php if (isset($_GET['message'])): ?>
+            <div class="message success">
+                ✅ <?php echo htmlspecialchars($_GET['message']); ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if (!empty($error)): ?>
+            <div class="message error">
+                ❌ <?php echo htmlspecialchars($error); ?>
+            </div>
+        <?php endif; ?>
+
+        <!-- Navigation Tabs -->
+        <div class="navigation">
+            <button class="btn btn-primary <?php echo $current_tab == 'debtors' ? 'active-tab' : ''; ?>" onclick="showTab('debtors')">👥 Debtors</button>
+            <button class="btn btn-primary <?php echo $current_tab == 'contracts' ? 'active-tab' : ''; ?>" onclick="showTab('contracts')">📄 Contracts</button>
+            <button class="btn btn-primary <?php echo $current_tab == 'banking' ? 'active-tab' : ''; ?>" onclick="showTab('banking')">🏦 Banking</button>
+            <button class="btn btn-primary <?php echo $current_tab == 'address' ? 'active-tab' : ''; ?>" onclick="showTab('address')">📍 Address</button>
+            <button class="btn btn-primary <?php echo $current_tab == 'employment' ? 'active-tab' : ''; ?>" onclick="showTab('employment')">💼 Employment</button>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="stats-container">
+            <div class="stat-card" style="background: rgba(102, 126, 234, 0.9);">
+                <div class="stat-number"><?php echo $debtors_count; ?></div>
+                <div class="stat-label">Total Debtors</div>
+            </div>
+            <div class="stat-card" style="background: rgba(240, 147, 251, 0.9);">
+                <div class="stat-number"><?php echo $contracts_count; ?></div>
+                <div class="stat-label">Active Contracts</div>
+            </div>
+            <div class="stat-card" style="background: rgba(79, 172, 254, 0.9);">
+                <div class="stat-number"><?php echo $banking_count; ?></div>
+                <div class="stat-label">Bank Accounts</div>
+            </div>
+            <div class="stat-card" style="background: rgba(67, 233, 123, 0.9);">
+                <div class="stat-number"><?php echo $address_count; ?></div>
+                <div class="stat-label">Address Records</div>
+            </div>
+        </div>
+
+        <!-- DEBTORS SECTION -->
+        <div id="debtors" class="tab-content" style="display: <?php echo $current_tab == 'debtors' ? 'block' : 'none'; ?>;">
+            <h2 class="section-title">👥 Debtors Management</h2>
+            <button class="btn btn-success" onclick="showForm('debtorForm')">➕ Add New Debtor</button>
+
+            <div id="debtorForm" style="display: <?php echo ($edit_type == 'debtor') ? 'block' : 'none'; ?>;" class="card">
+                <h3><?php echo ($edit_type == 'debtor') ? '✏️ Edit Debtor' : '👤 Add New Debtor'; ?></h3>
+                <form action="index.php" method="POST">
+                    <input type="hidden" name="debtor_id" value="<?php echo ($edit_type == 'debtor') ? $edit_data['DebtorID'] : ''; ?>">
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>👤 First Name:</label>
+                            <input type="text" name="debtor_name" value="<?php echo ($edit_type == 'debtor') ? htmlspecialchars($edit_data['DebtorName']) : ''; ?>" required>
+                        </div>
+                        <div class="form-group">
+                            <label>👤 Last Name:</label>
+                            <input type="text" name="debtor_surname" value="<?php echo ($edit_type == 'debtor') ? htmlspecialchars($edit_data['DebtorSurname']) : ''; ?>" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>🎂 Date of Birth:</label>
+                            <input type="date" name="date_of_birth" value="<?php echo ($edit_type == 'debtor') ? $edit_data['DateOfBirth'] : ''; ?>">
+                        </div>
+                        <div class="form-group">
+                            <label>🆔 ID Number:</label>
+                            <input type="text" name="id_number" value="<?php echo ($edit_type == 'debtor') ? htmlspecialchars($edit_data['DebtorIdentityNumber']) : ''; ?>">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>📱 Cell Number:</label>
+                            <input type="text" name="cell_number" value="<?php echo ($edit_type == 'debtor') ? htmlspecialchars($edit_data['DebtorCellNumber']) : ''; ?>">
+                        </div>
+                        <div class="form-group">
+                            <label>📞 Alternative Number:</label>
+                            <input type="text" name="alt_number" value="<?php echo ($edit_type == 'debtor') ? htmlspecialchars($edit_data['AlternativeNumber']) : ''; ?>">
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 15px; margin-top: 25px;">
+                        <button type="submit" name="save_debtor" class="btn btn-success">💾 Save Debtor</button>
+                        <button type="button" class="btn btn-danger" onclick="hideForm('debtorForm')">❌ Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Debtors Table -->
+            <div class="card">
+                <h3>📊 Debtors List</h3>
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Surname</th>
+                                    <th>ID Number</th>
+                                    <th>Cell Number</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php
+                                $result = $conn->query("SELECT * FROM debtors ORDER BY DebtorID DESC");
+                                if ($result && $result->num_rows > 0) {
+                                    while($row = $result->fetch_assoc()) {
+                                        echo "<tr>
+                                            <td><strong>#{$row['DebtorID']}</strong></td>
+                                            <td>" . htmlspecialchars($row['DebtorName']) . "</td>
+                                            <td>" . htmlspecialchars($row['DebtorSurname']) . "</td>
+                                            <td>" . htmlspecialchars($row['DebtorIdentityNumber']) . "</td>
+                                            <td>" . htmlspecialchars($row['DebtorCellNumber']) . "</td>
+                                            <td>
+                                                <div class='action-buttons'>
+                                                    <a href='index.php?tab=debtors&edit={$row['DebtorID']}&type=debtor' class='btn btn-warning'>✏️ Edit</a>
+                                                    <a href='index.php?tab=debtors&delete={$row['DebtorID']}&type=debtor' class='btn btn-danger' onclick='return confirm(\"Delete debtor #{$row['DebtorID']}?\")'>🗑️ Delete</a>
+                                                </div>
+                                            </td>
+                                        </tr>";
+                                    }
+                                } else {
+                                    echo "<tr>
+                                        <td colspan='6' style='text-align: center; padding: 40px; color: #666;'>
+                                            <div style='font-size: 3em; margin-bottom: 10px;'>📝</div>
+                                            <h3>No Debtors Found</h3>
+                                            <p>Click the 'Add New Debtor' button to get started</p>
+                                        </td>
+                                    </tr>";
+                                }
+                                ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTRACTS SECTION -->
+        <div id="contracts" class="tab-content" style="display: <?php echo $current_tab == 'contracts' ? 'block' : 'none'; ?>;">
+            <h2 class="section-title">📄 Contracts Management</h2>
+            <button class="btn btn-success" onclick="showForm('contractForm')">➕ Add New Contract</button>
+
+            <div id="contractForm" style="display: <?php echo ($edit_type == 'contract') ? 'block' : 'none'; ?>;" class="card">
+                <h3><?php echo ($edit_type == 'contract') ? '✏️ Edit Contract' : '📄 Add New Contract'; ?></h3>
+                <form action="index.php" method="POST">
+                    <input type="hidden" name="contract_id" value="<?php echo ($edit_type == 'contract') ? $edit_data['ContractID'] : ''; ?>">
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>👤 Debtor:</label>
+                            <select name="debtor_id" required>
+                                <option value="">Select Debtor</option>
+                                <?php
+                                if ($debtors_result && $debtors_result->num_rows > 0) {
+                                    while($debtor = $debtors_result->fetch_assoc()) {
+                                        $selected = ($edit_type == 'contract' && $edit_data['DebtorID'] == $debtor['DebtorID']) ? 'selected' : '';
+                                        echo "<option value='{$debtor['DebtorID']}' $selected>{$debtor['DebtorName']} {$debtor['DebtorSurname']}</option>";
+                                    }
+                                    $debtors_result->data_seek(0);
+                                }
+                                ?>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>💰 Initiation Fee:</label>
+                            <input type="number" step="0.01" name="initiation_fee" value="<?php echo ($edit_type == 'contract') ? $edit_data['InitiationFee'] : ''; ?>">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>💵 Monthly Installments:</label>
+                            <input type="number" step="0.01" name="monthly_installments" value="<?php echo ($edit_type == 'contract') ? $edit_data['MonthlyInstallments'] : ''; ?>">
+                        </div>
+                        <div class="form-group">
+                            <label>📅 Contract Length (months):</label>
+                            <input type="number" name="total_length" value="<?php echo ($edit_type == 'contract') ? $edit_data['TotalContractPaymentLength'] : ''; ?>">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>🚗 Vehicle Rented:</label>
+                            <input type="text" name="vehicle_rented" value="<?php echo ($edit_type == 'contract') ? htmlspecialchars($edit_data['VehicleRented']) : ''; ?>">
+                        </div>
+                        <div class="form-group">
+                            <label>🚙 Vehicle Model:</label>
+                            <input type="text" name="vehicle_model" value="<?php echo ($edit_type == 'contract') ? htmlspecialchars($edit_data['VehicleModel']) : ''; ?>">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>🏭 Vehicle Make:</label>
+                            <input type="text" name="vehicle_make" value="<?php echo ($edit_type == 'contract') ? htmlspecialchars($edit_data['VehicleMake']) : ''; ?>">
+                        </div>
+                        <div class="form-group">
+                            <label>🔢 Registration Number:</label>
+                            <input type="text" name="reg_number" value="<?php echo ($edit_type == 'contract') ? htmlspecialchars($edit_data['VehicleRegistrationNumber']) : ''; ?>">
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 15px; margin-top: 25px;">
+                        <button type="submit" name="save_contract" class="btn btn-success">💾 Save Contract</button>
+                        <button type="button" class="btn btn-danger" onclick="hideForm('contractForm')">❌ Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Contracts Table -->
+            <div class="card">
+                <h3>📋 Contracts List</h3>
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Debtor</th>
+                                    <th>Vehicle</th>
+                                    <th>Monthly Payment</th>
+                                    <th>Start Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php
+                                $result = $conn->query("SELECT c.*, d.DebtorName, d.DebtorSurname FROM contractdetails c LEFT JOIN debtors d ON c.DebtorID = d.DebtorID ORDER BY c.ContractID DESC");
+                                if ($result && $result->num_rows > 0) {
+                                    while($row = $result->fetch_assoc()) {
+                                        echo "<tr>
+                                            <td><strong>#{$row['ContractID']}</strong></td>
+                                            <td>{$row['DebtorName']} {$row['DebtorSurname']}</td>
+                                            <td>" . htmlspecialchars($row['VehicleMake']) . " " . htmlspecialchars($row['VehicleModel']) . "</td>
+                                            <td>R " . number_format($row['MonthlyInstallments'], 2) . "</td>
+                                            <td>" . ($row['ContractStartDate'] ? $row['ContractStartDate'] : 'N/A') . "</td>
+                                            <td>
+                                                <div class='action-buttons'>
+                                                    <a href='index.php?tab=contracts&edit={$row['ContractID']}&type=contract' class='btn btn-warning'>✏️ Edit</a>
+                                                    <a href='index.php?tab=contracts&delete={$row['ContractID']}&type=contract' class='btn btn-danger' onclick='return confirm(\"Delete contract #{$row['ContractID']}?\")'>🗑️ Delete</a>
+                                                </div>
+                                            </td>
+                                        </tr>";
+                                    }
+                                } else {
+                                    echo "<tr>
+                                        <td colspan='6' style='text-align: center; padding: 40px; color: #666;'>
+                                            <div style='font-size: 3em; margin-bottom: 10px;'>📄</div>
+                                            <h3>No Contracts Found</h3>
+                                            <p>Click the 'Add New Contract' button to get started</p>
+                                        </td>
+                                    </tr>";
+                                }
+                                ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BANKING SECTION -->
+        <div id="banking" class="tab-content" style="display: <?php echo $current_tab == 'banking' ? 'block' : 'none'; ?>;">
+            <h2 class="section-title">🏦 Banking Details Management</h2>
+            <button class="btn btn-success" onclick="showForm('bankingForm')">➕ Add Banking Details</button>
+
+            <div id="bankingForm" style="display: <?php echo ($edit_type == 'banking') ? 'block' : 'none'; ?>;" class="card">
+                <h3><?php echo ($edit_type == 'banking') ? '✏️ Edit Banking Details' : '🏦 Add Banking Details'; ?></h3>
+                <form action="index.php" method="POST">
+                    <input type="hidden" name="banking_id" value="<?php echo ($edit_type == 'banking') ? $edit_data['BankingID'] : ''; ?>">
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>👤 Debtor:</label>
+                            <select name="debtor_id" required>
+                                <option value="">Select Debtor</option>
+                                <?php
+                                if ($debtors_result && $debtors_result->num_rows > 0) {
+                                    while($debtor = $debtors_result->fetch_assoc()) {
+                                        $selected = ($edit_type == 'banking' && $edit_data['DebtorID'] == $debtor['DebtorID']) ? 'selected' : '';
+                                        echo "<option value='{$debtor['DebtorID']}' $selected>{$debtor['DebtorName']} {$debtor['DebtorSurname']}</option>";
+                                    }
+                                    $debtors_result->data_seek(0);
+                                }
+                                ?>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>🏦 Bank Name:</label>
+                            <input type="text" name="bank_name" value="<?php echo ($edit_type == 'banking') ? htmlspecialchars($edit_data['BankName']) : ''; ?>" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>💳 Account Type:</label>
+                            <select name="account_type" required>
+                                <option value="">Select Account Type</option>
+                                <option value="Savings" <?php echo ($edit_type == 'banking' && $edit_data['AccountType'] == 'Savings') ? 'selected' : ''; ?>>Savings</option>
+                                <option value="Cheque" <?php echo ($edit_type == 'banking' && $edit_data['AccountType'] == 'Cheque') ? 'selected' : ''; ?>>Cheque</option>
+                                <option value="Current" <?php echo ($edit_type == 'banking' && $edit_data['AccountType'] == 'Current') ? 'selected' : ''; ?>>Current</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>🏢 Bank Branch:</label>
+                            <input type="text" name="bank_branch" value="<?php echo ($edit_type == 'banking') ? htmlspecialchars($edit_data['BankBranch']) : ''; ?>">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>🔢 Account Number:</label>
+                            <input type="text" name="account_number" value="<?php echo ($edit_type == 'banking') ? htmlspecialchars($edit_data['AccountNumber']) : ''; ?>" required>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 15px; margin-top: 25px;">
+                        <button type="submit" name="save_banking" class="btn btn-success">💾 Save Banking Details</button>
+                        <button type="button" class="btn btn-danger" onclick="hideForm('bankingForm')">❌ Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Banking Table -->
+            <div class="card">
+                <h3>🏦 Banking Details List</h3>
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Debtor</th>
+                                    <th>Bank Name</th>
+                                    <th>Account Type</th>
+                                    <th>Account Number</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php
+                                $result = $conn->query("SELECT b.*, d.DebtorName, d.DebtorSurname FROM bankingdetails b LEFT JOIN debtors d ON b.DebtorID = d.DebtorID ORDER BY b.BankingID DESC");
+                                if ($result && $result->num_rows > 0) {
+                                    while($row = $result->fetch_assoc()) {
+                                        echo "<tr>
+                                            <td><strong>#{$row['BankingID']}</strong></td>
+                                            <td>{$row['DebtorName']} {$row['DebtorSurname']}</td>
+                                            <td>" . htmlspecialchars($row['BankName']) . "</td>
+                                            <td>{$row['AccountType']}</td>
+                                            <td>" . htmlspecialchars($row['AccountNumber']) . "</td>
+                                            <td>
+                                                <div class='action-buttons'>
+                                                    <a href='index.php?tab=banking&edit={$row['BankingID']}&type=banking' class='btn btn-warning'>✏️ Edit</a>
+                                                    <a href='index.php?tab=banking&delete={$row['BankingID']}&type=banking' class='btn btn-danger' onclick='return confirm(\"Delete banking details #{$row['BankingID']}?\")'>🗑️ Delete</a>
+                                                </div>
+                                            </td>
+                                        </tr>";
+                                    }
+                                } else {
+                                    echo "<tr>
+                                        <td colspan='6' style='text-align: center; padding: 40px; color: #666;'>
+                                            <div style='font-size: 3em; margin-bottom: 10px;'>🏦</div>
+                                            <h3>No Banking Details Found</h3>
+                                            <p>Click the 'Add Banking Details' button to get started</p>
+                                        </td>
+                                    </tr>";
+                                }
+                                ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADDRESS SECTION -->
+        <div id="address" class="tab-content" style="display: <?php echo $current_tab == 'address' ? 'block' : 'none'; ?>;">
+            <h2 class="section-title">📍 Address Management</h2>
+            <button class="btn btn-success" onclick="showForm('addressForm')">➕ Add Address</button>
+
+            <div id="addressForm" style="display: <?php echo ($edit_type == 'address') ? 'block' : 'none'; ?>;" class="card">
+                <h3><?php echo ($edit_type == 'address') ? '✏️ Edit Address' : '📍 Add Address'; ?></h3>
+                <form action="index.php" method="POST">
+                    <input type="hidden" name="address_id" value="<?php echo ($edit_type == 'address') ? $edit_data['AddressID'] : ''; ?>">
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>👤 Debtor:</label>
+                            <select name="debtor_id" required>
+                                <option value="">Select Debtor</option>
+                                <?php
+                                if ($debtors_result && $debtors_result->num_rows > 0) {
+                                    while($debtor = $debtors_result->fetch_assoc()) {
+                                        $selected = ($edit_type == 'address' && $edit_data['DebtorID'] == $debtor['DebtorID']) ? 'selected' : '';
+                                        echo "<option value='{$debtor['DebtorID']}' $selected>{$debtor['DebtorName']} {$debtor['DebtorSurname']}</option>";
+                                    }
+                                    $debtors_result->data_seek(0);
+                                }
+                                ?>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>🏠 Address Type:</label>
+                            <select name="address_type" required>
+                                <option value="">Select Type</option>
+                                <option value="Residential" <?php echo ($edit_type == 'address' && $edit_data['AddressType'] == 'Residential') ? 'selected' : ''; ?>>Residential</option>
+                                <option value="Postal" <?php echo ($edit_type == 'address' && $edit_data['AddressType'] == 'Postal') ? 'selected' : ''; ?>>Postal</option>
+                                <option value="Work" <?php echo ($edit_type == 'address' && $edit_data['AddressType'] == 'Work') ? 'selected' : ''; ?>>Work</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>📮 Address Line 1:</label>
+                            <input type="text" name="address_line1" value="<?php echo ($edit_type == 'address') ? htmlspecialchars($edit_data['AddressLine1']) : ''; ?>" required>
+                        </div>
+                        <div class="form-group">
+                            <label>📮 Address Line 2:</label>
+                            <input type="text" name="address_line2" value="<?php echo ($edit_type == 'address') ? htmlspecialchars($edit_data['AddressLine2']) : ''; ?>">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>🏙️ City:</label>
+                            <input type="text" name="city" value="<?php echo ($edit_type == 'address') ? htmlspecialchars($edit_data['City']) : ''; ?>" required>
+                        </div>
+                        <div class="form-group">
+                            <label>🗺️ Province:</label>
+                            <input type="text" name="province" value="<?php echo ($edit_type == 'address') ? htmlspecialchars($edit_data['Province']) : ''; ?>" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>📮 Postal Code:</label>
+                            <input type="text" name="postal_code" value="<?php echo ($edit_type == 'address') ? htmlspecialchars($edit_data['PostalCode']) : ''; ?>" required>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 15px; margin-top: 25px;">
+                        <button type="submit" name="save_address" class="btn btn-success">💾 Save Address</button>
+                        <button type="button" class="btn btn-danger" onclick="hideForm('addressForm')">❌ Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Address Table -->
+            <div class="card">
+                <h3>📍 Address List</h3>
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Debtor</th>
+                                    <th>Address Type</th>
+                                    <th>City</th>
+                                    <th>Province</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php
+                                $result = $conn->query("SELECT a.*, d.DebtorName, d.DebtorSurname FROM address a LEFT JOIN debtors d ON a.DebtorID = d.DebtorID ORDER BY a.AddressID DESC");
+                                if ($result && $result->num_rows > 0) {
+                                    while($row = $result->fetch_assoc()) {
+                                        echo "<tr>
+                                            <td><strong>#{$row['AddressID']}</strong></td>
+                                            <td>{$row['DebtorName']} {$row['DebtorSurname']}</td>
+                                            <td>{$row['AddressType']}</td>
+                                            <td>" . htmlspecialchars($row['City']) . "</td>
+                                            <td>" . htmlspecialchars($row['Province']) . "</td>
+                                            <td>
+                                                <div class='action-buttons'>
+                                                    <a href='index.php?tab=address&edit={$row['AddressID']}&type=address' class='btn btn-warning'>✏️ Edit</a>
+                                                    <a href='index.php?tab=address&delete={$row['AddressID']}&type=address' class='btn btn-danger' onclick='return confirm(\"Delete address #{$row['AddressID']}?\")'>🗑️ Delete</a>
+                                                </div>
+                                            </td>
+                                        </tr>";
+                                    }
+                                } else {
+                                    echo "<tr>
+                                        <td colspan='6' style='text-align: center; padding: 40px; color: #666;'>
+                                            <div style='font-size: 3em; margin-bottom: 10px;'>📍</div>
+                                            <h3>No Addresses Found</h3>
+                                            <p>Click the 'Add Address' button to get started</p>
+                                        </td>
+                                    </tr>";
+                                }
+                                ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- EMPLOYMENT SECTION -->
+        <div id="employment" class="tab-content" style="display: <?php echo $current_tab == 'employment' ? 'block' : 'none'; ?>;">
+            <h2 class="section-title">💼 Employment Details Management</h2>
+            <button class="btn btn-success" onclick="showForm('employmentForm')">➕ Add Employment Details</button>
+
+            <div id="employmentForm" style="display: <?php echo ($edit_type == 'employment') ? 'block' : 'none'; ?>;" class="card">
+                <h3><?php echo ($edit_type == 'employment') ? '✏️ Edit Employment Details' : '💼 Add Employment Details'; ?></h3>
+                <form action="index.php" method="POST">
+                    <input type="hidden" name="employment_id" value="<?php echo ($edit_type == 'employment') ? $edit_data['EmploymentID'] : ''; ?>">
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>👤 Debtor:</label>
+                            <select name="debtor_id" required>
+                                <option value="">Select Debtor</option>
+                                <?php
+                                if ($debtors_result && $debtors_result->num_rows > 0) {
+                                    while($debtor = $debtors_result->fetch_assoc()) {
+                                        $selected = ($edit_type == 'employment' && $edit_data['DebtorID'] == $debtor['DebtorID']) ? 'selected' : '';
+                                        echo "<option value='{$debtor['DebtorID']}' $selected>{$debtor['DebtorName']} {$debtor['DebtorSurname']}</option>";
+                                    }
+                                    $debtors_result->data_seek(0);
+                                }
+                                ?>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>🏢 Employer Name:</label>
+                            <input type="text" name="employer_name" value="<?php echo ($edit_type == 'employment') ? htmlspecialchars($edit_data['EmployerName']) : ''; ?>" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>💼 Job Title:</label>
+                            <input type="text" name="job_title" value="<?php echo ($edit_type == 'employment') ? htmlspecialchars($edit_data['JobTitle']) : ''; ?>" required>
+                        </div>
+                        <div class="form-group">
+                            <label>💰 Monthly Income:</label>
+                            <input type="number" step="0.01" name="monthly_income" value="<?php echo ($edit_type == 'employment') ? $edit_data['MonthlyIncome'] : ''; ?>">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>🏢 Employer Address:</label>
+                            <input type="text" name="employer_address" value="<?php echo ($edit_type == 'employment') ? htmlspecialchars($edit_data['EmployerAddress']) : ''; ?>">
+                        </div>
+                        <div class="form-group">
+                            <label>📞 Employer Contact:</label>
+                            <input type="text" name="employer_contact" value="<?php echo ($edit_type == 'employment') ? htmlspecialchars($edit_data['EmployerContact']) : ''; ?>">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>📅 Employment Date:</label>
+                            <input type="date" name="employment_date" value="<?php echo ($edit_type == 'employment') ? $edit_data['EmploymentDate'] : ''; ?>">
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 15px; margin-top: 25px;">
+                        <button type="submit" name="save_employment" class="btn btn-success">💾 Save Employment Details</button>
+                        <button type="button" class="btn btn-danger" onclick="hideForm('employmentForm')">❌ Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Employment Table -->
+            <div class="card">
+                <h3>💼 Employment Details List</h3>
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Debtor</th>
+                                    <th>Employer</th>
+                                    <th>Job Title</th>
+                                    <th>Monthly Income</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php
+                                $result = $conn->query("SELECT e.*, d.DebtorName, d.DebtorSurname FROM employment e LEFT JOIN debtors d ON e.DebtorID = d.DebtorID ORDER BY e.EmploymentID DESC");
+                                if ($result && $result->num_rows > 0) {
+                                    while($row = $result->fetch_assoc()) {
+                                        echo "<tr>
+                                            <td><strong>#{$row['EmploymentID']}</strong></td>
+                                            <td>{$row['DebtorName']} {$row['DebtorSurname']}</td>
+                                            <td>" . htmlspecialchars($row['EmployerName']) . "</td>
+                                            <td>" . htmlspecialchars($row['JobTitle']) . "</td>
+                                            <td>R " . number_format($row['MonthlyIncome'], 2) . "</td>
+                                            <td>
+                                                <div class='action-buttons'>
+                                                    <a href='index.php?tab=employment&edit={$row['EmploymentID']}&type=employment' class='btn btn-warning'>✏️ Edit</a>
+                                                    <a href='index.php?tab=employment&delete={$row['EmploymentID']}&type=employment' class='btn btn-danger' onclick='return confirm(\"Delete employment details #{$row['EmploymentID']}?\")'>🗑️ Delete</a>
+                                                </div>
+                                            </td>
+                                        </tr>";
+                                    }
+                                } else {
+                                    echo "<tr>
+                                        <td colspan='6' style='text-align: center; padding: 40px; color: #666;'>
+                                            <div style='font-size: 3em; margin-bottom: 10px;'>💼</div>
+                                            <h3>No Employment Details Found</h3>
+                                            <p>Click the 'Add Employment Details' button to get started</p>
+                                        </td>
+                                    </tr>";
+                                }
+                                ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            var tabs = document.getElementsByClassName('tab-content');
+            for (var i = 0; i < tabs.length; i++) {
+                tabs[i].style.display = 'none';
+            }
+            document.getElementById(tabName).style.display = 'block';
+            
+            history.replaceState(null, null, '?tab=' + tabName);
+            
+            var buttons = document.querySelectorAll('.navigation .btn');
+            buttons.forEach(function(btn) {
+                btn.classList.remove('active-tab');
+            });
+            event.target.classList.add('active-tab');
+        }
+
+        function showForm(formId) {
+            document.getElementById(formId).style.display = 'block';
+        }
+
+        function hideForm(formId) {
+            document.getElementById(formId).style.display = 'none';
+            var currentTab = '<?php echo $current_tab; ?>';
+            window.history.replaceState({}, document.title, window.location.pathname + '?tab=' + currentTab);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            showTab('<?php echo $current_tab; ?>');
+        });
+    </script>
+</body>
+</html>
+<?php
+// End output buffering and flush
+ob_end_flush();
+$conn->close();
+?>

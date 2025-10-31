@@ -1,0 +1,350 @@
+
+/* Database configuration - HIDDEN FROM VIEW
+$servername = "localhost";
+$username = "root";
+$password = "";
+$dbname = "call_center_db";
+
+// Create connection
+$conn = new mysqli($servername, $username, $password, $dbname);
+
+// Check connection
+if ($conn->connect_error) {
+    die("Connection failed: " . $conn->connect_error);
+}
+
+// ALL PHP CODE CONTINUES HERE BUT IS HIDDEN FROM BROWSER VIEW
+// [Include all your existing PHP code here - tables creation, functions, etc.]
+// This entire section will be processed by the server and not shown to users
+
+// Create tables if not exists
+$tables = [
+    "CREATE TABLE IF NOT EXISTS debtors (
+        DebtorID INT(11) AUTO_INCREMENT PRIMARY KEY,
+        DebtorName VARCHAR(255) NOT NULL,
+        DebtorSurname VARCHAR(255) NOT NULL,
+        DateOfBirth DATE,
+        DebtorIdentityNumber VARCHAR(20),
+        DebtorCellNumber VARCHAR(20),
+        AlternativeNumber VARCHAR(20),
+        CreatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )",
+    "CREATE TABLE IF NOT EXISTS contractdetails (
+        ContractID INT(11) AUTO_INCREMENT PRIMARY KEY,
+        DebtorID INT(11) NOT NULL,
+        InitiationFee DECIMAL(10,2),
+        MonthlyInstallments DECIMAL(10,2),
+        TotalContractPaymentLength INT(11),
+        VehicleRented VARCHAR(255),
+        VehicleModel VARCHAR(255),
+        VehicleMake VARCHAR(255),
+        VehicleRegistrationNumber VARCHAR(50),
+        ContractStartDate DATE,
+        ContractLengthMonths INT(11),
+        ContractEndDate DATE,
+        VehicleReturnType VARCHAR(100),
+        VehicleReturnDate DATE,
+        RecoveryPersonCompany VARCHAR(255),
+        RecoveryContactNumber VARCHAR(20),
+        CreatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )",
+    "CREATE TABLE IF NOT EXISTS address (
+        AddressID INT(11) AUTO_INCREMENT PRIMARY KEY,
+        DebtorID INT(11) NOT NULL,
+        AddressLine1 VARCHAR(255),
+        AddressLine2 VARCHAR(255),
+        City VARCHAR(100),
+        Province VARCHAR(100),
+        PostalCode VARCHAR(20),
+        AddressType VARCHAR(50),
+        CreatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )",
+    "CREATE TABLE IF NOT EXISTS employment (
+        EmploymentID INT(11) AUTO_INCREMENT PRIMARY KEY,
+        DebtorID INT(11) NOT NULL,
+        EmployerName VARCHAR(255),
+        JobTitle VARCHAR(255),
+        EmployerAddress VARCHAR(255),
+        EmployerContact VARCHAR(20),
+        MonthlyIncome DECIMAL(10,2),
+        EmploymentDate DATE,
+        CreatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )",
+    "CREATE TABLE IF NOT EXISTS bankingdetails (
+        BankingID INT(11) AUTO_INCREMENT PRIMARY KEY,
+        DebtorID INT(11) NOT NULL,
+        BankName VARCHAR(255),
+        AccountType VARCHAR(100),
+        BankBranch VARCHAR(255),
+        AccountNumber VARCHAR(50),
+        CreatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )"
+];
+
+foreach ($tables as $table) {
+    if (!$conn->query($table)) {
+        error_log("Table creation failed: " . $conn->error);
+    }
+}
+
+// Initialize variables
+$error = '';
+$edit_data = null;
+$edit_type = '';
+$current_tab = 'debtors';
+
+// Get current tab from URL
+if (isset($_GET['tab']) && !empty($_GET['tab'])) {
+    $current_tab = $_GET['tab'];
+}
+
+// Handle form submissions
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (isset($_POST['save_debtor'])) {
+        handleDebtorSave($conn);
+    } elseif (isset($_POST['save_contract'])) {
+        handleContractSave($conn);
+    } elseif (isset($_POST['save_address'])) {
+        handleAddressSave($conn);
+    } elseif (isset($_POST['save_employment'])) {
+        handleEmploymentSave($conn);
+    } elseif (isset($_POST['save_banking'])) {
+        handleBankingSave($conn);
+    }
+}
+
+// Handle delete operations
+if (isset($_GET['delete']) && isset($_GET['type'])) {
+    handleDelete($conn);
+}
+
+// Handle edit operations
+if (isset($_GET['edit']) && isset($_GET['type'])) {
+    handleEdit($conn);
+}
+
+// Function to handle debtor save
+function handleDebtorSave($conn) {
+    global $error;
+    $debtor_id = isset($_POST['debtor_id']) ? intval($_POST['debtor_id']) : 0;
+    $debtor_name = isset($_POST['debtor_name']) ? mysqli_real_escape_string($conn, $_POST['debtor_name']) : '';
+    $debtor_surname = isset($_POST['debtor_surname']) ? mysqli_real_escape_string($conn, $_POST['debtor_surname']) : '';
+    $date_of_birth = isset($_POST['date_of_birth']) ? $_POST['date_of_birth'] : '';
+    $id_number = isset($_POST['id_number']) ? mysqli_real_escape_string($conn, $_POST['id_number']) : '';
+    $cell_number = isset($_POST['cell_number']) ? mysqli_real_escape_string($conn, $_POST['cell_number']) : '';
+    $alt_number = isset($_POST['alt_number']) ? mysqli_real_escape_string($conn, $_POST['alt_number']) : '';
+
+    if (empty($debtor_name) || empty($debtor_surname)) {
+        $error = "Debtor name and surname are required";
+        return;
+    }
+
+    if ($debtor_id > 0) {
+        $sql = "UPDATE debtors SET DebtorName = '$debtor_name', DebtorSurname = '$debtor_surname', DateOfBirth = " . ($date_of_birth ? "'$date_of_birth'" : "NULL") . ", DebtorIdentityNumber = '$id_number', DebtorCellNumber = '$cell_number', AlternativeNumber = '$alt_number' WHERE DebtorID = $debtor_id";
+    } else {
+        $sql = "INSERT INTO debtors (DebtorName, DebtorSurname, DateOfBirth, DebtorIdentityNumber, DebtorCellNumber, AlternativeNumber) VALUES ('$debtor_name', '$debtor_surname', " . ($date_of_birth ? "'$date_of_birth'" : "NULL") . ", '$id_number', '$cell_number', '$alt_number')";
+    }
+    
+    executeQuery($conn, $sql, 'debtors', 'Debtor');
+}
+
+// Function to handle contract save
+function handleContractSave($conn) {
+    global $error;
+    $contract_id = isset($_POST['contract_id']) ? intval($_POST['contract_id']) : 0;
+    $debtor_id = isset($_POST['debtor_id']) ? intval($_POST['debtor_id']) : 0;
+    $initiation_fee = isset($_POST['initiation_fee']) ? floatval($_POST['initiation_fee']) : 0;
+    $monthly_installments = isset($_POST['monthly_installments']) ? floatval($_POST['monthly_installments']) : 0;
+    $total_length = isset($_POST['total_length']) ? intval($_POST['total_length']) : 0;
+    $vehicle_rented = isset($_POST['vehicle_rented']) ? mysqli_real_escape_string($conn, $_POST['vehicle_rented']) : '';
+    $vehicle_model = isset($_POST['vehicle_model']) ? mysqli_real_escape_string($conn, $_POST['vehicle_model']) : '';
+    $vehicle_make = isset($_POST['vehicle_make']) ? mysqli_real_escape_string($conn, $_POST['vehicle_make']) : '';
+    $reg_number = isset($_POST['reg_number']) ? mysqli_real_escape_string($conn, $_POST['reg_number']) : '';
+
+    if ($debtor_id <= 0) {
+        $error = "Please select a debtor";
+        return;
+    }
+
+    if ($contract_id > 0) {
+        $sql = "UPDATE contractdetails SET DebtorID = '$debtor_id', InitiationFee = '$initiation_fee', MonthlyInstallments = '$monthly_installments', TotalContractPaymentLength = '$total_length', VehicleRented = '$vehicle_rented', VehicleModel = '$vehicle_model', VehicleMake = '$vehicle_make', VehicleRegistrationNumber = '$reg_number' WHERE ContractID = $contract_id";
+    } else {
+        $sql = "INSERT INTO contractdetails (DebtorID, InitiationFee, MonthlyInstallments, TotalContractPaymentLength, VehicleRented, VehicleModel, VehicleMake, VehicleRegistrationNumber) VALUES ('$debtor_id', '$initiation_fee', '$monthly_installments', '$total_length', '$vehicle_rented', '$vehicle_model', '$vehicle_make', '$reg_number')";
+    }
+    
+    executeQuery($conn, $sql, 'contracts', 'Contract');
+}
+
+// Function to handle address save
+function handleAddressSave($conn) {
+    global $error;
+    $address_id = isset($_POST['address_id']) ? intval($_POST['address_id']) : 0;
+    $debtor_id = isset($_POST['debtor_id']) ? intval($_POST['debtor_id']) : 0;
+    $address_line1 = isset($_POST['address_line1']) ? mysqli_real_escape_string($conn, $_POST['address_line1']) : '';
+    $address_line2 = isset($_POST['address_line2']) ? mysqli_real_escape_string($conn, $_POST['address_line2']) : '';
+    $city = isset($_POST['city']) ? mysqli_real_escape_string($conn, $_POST['city']) : '';
+    $province = isset($_POST['province']) ? mysqli_real_escape_string($conn, $_POST['province']) : '';
+    $postal_code = isset($_POST['postal_code']) ? mysqli_real_escape_string($conn, $_POST['postal_code']) : '';
+    $address_type = isset($_POST['address_type']) ? mysqli_real_escape_string($conn, $_POST['address_type']) : '';
+
+    if ($debtor_id <= 0) {
+        $error = "Please select a debtor";
+        return;
+    }
+
+    if (empty($address_line1) || empty($city) || empty($province)) {
+        $error = "Address line 1, city and province are required";
+        return;
+    }
+
+    if ($address_id > 0) {
+        $sql = "UPDATE address SET DebtorID = '$debtor_id', AddressLine1 = '$address_line1', AddressLine2 = '$address_line2', City = '$city', Province = '$province', PostalCode = '$postal_code', AddressType = '$address_type' WHERE AddressID = $address_id";
+    } else {
+        $sql = "INSERT INTO address (DebtorID, AddressLine1, AddressLine2, City, Province, PostalCode, AddressType) VALUES ('$debtor_id', '$address_line1', '$address_line2', '$city', '$province', '$postal_code', '$address_type')";
+    }
+    
+    executeQuery($conn, $sql, 'address', 'Address');
+}
+
+// Function to handle employment save
+function handleEmploymentSave($conn) {
+    global $error;
+    $employment_id = isset($_POST['employment_id']) ? intval($_POST['employment_id']) : 0;
+    $debtor_id = isset($_POST['debtor_id']) ? intval($_POST['debtor_id']) : 0;
+    $employer_name = isset($_POST['employer_name']) ? mysqli_real_escape_string($conn, $_POST['employer_name']) : '';
+    $job_title = isset($_POST['job_title']) ? mysqli_real_escape_string($conn, $_POST['job_title']) : '';
+    $employer_address = isset($_POST['employer_address']) ? mysqli_real_escape_string($conn, $_POST['employer_address']) : '';
+    $employer_contact = isset($_POST['employer_contact']) ? mysqli_real_escape_string($conn, $_POST['employer_contact']) : '';
+    $monthly_income = isset($_POST['monthly_income']) ? floatval($_POST['monthly_income']) : 0;
+    $employment_date = isset($_POST['employment_date']) ? $_POST['employment_date'] : '';
+
+    if ($debtor_id <= 0) {
+        $error = "Please select a debtor";
+        return;
+    }
+
+    if (empty($employer_name) || empty($job_title)) {
+        $error = "Employer name and job title are required";
+        return;
+    }
+
+    if ($employment_id > 0) {
+        $sql = "UPDATE employment SET DebtorID = '$debtor_id', EmployerName = '$employer_name', JobTitle = '$job_title', EmployerAddress = '$employer_address', EmployerContact = '$employer_contact', MonthlyIncome = '$monthly_income', EmploymentDate = " . ($employment_date ? "'$employment_date'" : "NULL") . " WHERE EmploymentID = $employment_id";
+    } else {
+        $sql = "INSERT INTO employment (DebtorID, EmployerName, JobTitle, EmployerAddress, EmployerContact, MonthlyIncome, EmploymentDate) VALUES ('$debtor_id', '$employer_name', '$job_title', '$employer_address', '$employer_contact', '$monthly_income', " . ($employment_date ? "'$employment_date'" : "NULL") . ")";
+    }
+    
+    executeQuery($conn, $sql, 'employment', 'Employment details');
+}
+
+// Function to handle banking save
+function handleBankingSave($conn) {
+    global $error;
+    $banking_id = isset($_POST['banking_id']) ? intval($_POST['banking_id']) : 0;
+    $debtor_id = isset($_POST['debtor_id']) ? intval($_POST['debtor_id']) : 0;
+    $bank_name = isset($_POST['bank_name']) ? mysqli_real_escape_string($conn, $_POST['bank_name']) : '';
+    $account_type = isset($_POST['account_type']) ? mysqli_real_escape_string($conn, $_POST['account_type']) : '';
+    $bank_branch = isset($_POST['bank_branch']) ? mysqli_real_escape_string($conn, $_POST['bank_branch']) : '';
+    $account_number = isset($_POST['account_number']) ? mysqli_real_escape_string($conn, $_POST['account_number']) : '';
+
+    if ($debtor_id <= 0) {
+        $error = "Please select a debtor";
+        return;
+    }
+
+    if (empty($bank_name) || empty($account_number)) {
+        $error = "Bank name and account number are required";
+        return;
+    }
+
+    if ($banking_id > 0) {
+        $sql = "UPDATE bankingdetails SET DebtorID = '$debtor_id', BankName = '$bank_name', AccountType = '$account_type', BankBranch = '$bank_branch', AccountNumber = '$account_number' WHERE BankingID = $banking_id";
+    } else {
+        $sql = "INSERT INTO bankingdetails (DebtorID, BankName, AccountType, BankBranch, AccountNumber) VALUES ('$debtor_id', '$bank_name', '$account_type', '$bank_branch', '$account_number')";
+    }
+    
+    executeQuery($conn, $sql, 'banking', 'Banking details');
+}
+
+// Function to execute queries and handle redirects
+function executeQuery($conn, $sql, $tab, $itemName) {
+    global $error;
+    if ($conn->query($sql) === TRUE) {
+        header("Location: index.php?tab=$tab&message=" . urlencode("$itemName saved successfully"));
+        exit();
+    } else {
+        $error = "Error: " . $conn->error;
+    }
+}
+
+// Function to handle delete operations
+function handleDelete($conn) {
+    global $error;
+    $id = intval($_GET['delete']);
+    $type = $_GET['type'];
+    
+    $tables_map = [
+        'debtor' => 'debtors',
+        'contract' => 'contractdetails',
+        'address' => 'address',
+        'employment' => 'employment',
+        'banking' => 'bankingdetails'
+    ];
+    
+    if (isset($tables_map[$type])) {
+        $table = $tables_map[$type];
+        $id_field = ucfirst($type) . 'ID';
+        $sql = "DELETE FROM $table WHERE $id_field = $id";
+        
+        if ($conn->query($sql) === TRUE) {
+            header("Location: index.php?tab={$type}s&message=" . urlencode(ucfirst($type) . " deleted successfully"));
+            exit();
+        } else {
+            $error = "Error: " . $conn->error;
+        }
+    }
+}
+
+// Function to handle edit operations
+function handleEdit($conn) {
+    global $edit_data, $edit_type, $current_tab;
+    $id = intval($_GET['edit']);
+    $type = $_GET['type'];
+    $edit_type = $type;
+    
+    $tables_map = [
+        'debtor' => 'debtors',
+        'contract' => 'contractdetails',
+        'address' => 'address',
+        'employment' => 'employment',
+        'banking' => 'bankingdetails'
+    ];
+    
+    if (isset($tables_map[$type])) {
+        $table = $tables_map[$type];
+        $id_field = ucfirst($type) . 'ID';
+        $sql = "SELECT * FROM $table WHERE $id_field = $id";
+        $result = $conn->query($sql);
+        
+        if ($result && $result->num_rows > 0) {
+            $edit_data = $result->fetch_assoc();
+            $current_tab = $type . 's';
+        }
+    }
+}
+
+// Get debtors for dropdowns
+$debtors_result = $conn->query("SELECT DebtorID, DebtorName, DebtorSurname FROM debtors ORDER BY DebtorName");
+
+// Get statistics for dashboard
+$debtors_count = getCount($conn, 'debtors');
+$contracts_count = getCount($conn, 'contractdetails');
+$banking_count = getCount($conn, 'bankingdetails');
+$address_count = getCount($conn, 'address');
+
+function getCount($conn, $table) {
+    $result = $conn->query("SELECT COUNT(*) as total FROM $table");
+    return $result ? $result->fetch_assoc()['total'] : 0;
+}
+
+*/
